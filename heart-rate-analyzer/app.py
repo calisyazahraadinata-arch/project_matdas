@@ -71,12 +71,11 @@ def set_page(target_page):
     st.session_state.page = target_page
 
 # Navigasi
-st.sidebar.markdown(
+st.sidebar.html(
     '<div class="sidebar-brand"><span class="brand-mark">'
     '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'
     '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>'
-    '</span><div><b>Heart Rate</b><span>CALCULUS ANALYZER</span></div></div>',
-    unsafe_allow_html=True
+    '</span><div><b>Heart Rate</b><span>CALCULUS ANALYZER</span></div></div>'
 )
 
 NAV_GROUPS = [
@@ -97,7 +96,7 @@ NAV_GROUPS = [
 ]
 
 for group_title, items in NAV_GROUPS:
-    st.sidebar.markdown(f'<div class="nav-section">{group_title}</div>', unsafe_allow_html=True)
+    st.sidebar.html(f'<div class="nav-section">{group_title}</div>')
     for item_label, item_icon in items:
         is_active = st.session_state.page == item_label
         st.sidebar.button(
@@ -114,11 +113,10 @@ page = st.session_state.page
 active_label = st.session_state.source or "Belum ada dataset"
 active_count = f"{len(st.session_state.data):,} titik" if st.session_state.data is not None else "Menunggu CSV / MySQL"
 dot_cls = "st-status-dot online" if st.session_state.data is not None else "st-status-dot"
-st.sidebar.markdown(
+st.sidebar.html(
     f'<div class="sidebar-status"><div class="st-label"><span class="{dot_cls}"></span> DATASET AKTIF</div>'
     f'<div class="st-val">{active_label}</div>'
-    f'<div class="st-meta">{active_count} • {st.session_state.method}</div></div>',
-    unsafe_allow_html=True
+    f'<div class="st-meta">{active_count} • {st.session_state.method}</div></div>'
 )
 
 def load_bytes_as_dataset(raw_bytes, filename):
