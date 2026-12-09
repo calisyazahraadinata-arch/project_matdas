@@ -40,10 +40,11 @@
   max-width: 1380px;
 }
 
-/* Sidebar Rail */
+/* Sidebar Rail — ColorHunt Palette (#8E1523, #CE4F2F, #E29B6A, #F3B6B6) */
 [data-testid="stSidebar"] {
-  background: var(--secondary-background-color);
-  border-right: 1px solid var(--border);
+  background: linear-gradient(180deg, #8E1523 0%, #6D0F1B 100%);
+  border-right: 1px solid rgba(243, 182, 182, 0.18);
+  color: #ffffff;
 }
 
 [data-testid="stSidebar"] > div {
@@ -51,7 +52,12 @@
 }
 
 [data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
-  gap: 0.28rem;
+  gap: 0.34rem;
+}
+
+[data-testid="stSidebarCollapseButton"] button,
+[data-testid="stSidebar"] [data-testid="stBaseButton-headerNoPadding"] {
+  color: #F3B6B6 !important;
 }
 
 .sidebar-brand {
@@ -60,23 +66,23 @@
   gap: 11px;
   padding: 4px 2px 14px;
   margin-bottom: 6px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid rgba(243, 182, 182, 0.22);
 }
 
 .sidebar-brand .brand-mark {
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+  background: linear-gradient(135deg, #CE4F2F 0%, #E29B6A 100%);
   color: #ffffff;
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(225, 29, 72, 0.28);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
 }
 
 .sidebar-brand b {
-  color: var(--ink);
+  color: #ffffff;
   font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.3px;
@@ -88,7 +94,7 @@
   font-size: 10px;
   font-family: var(--mono);
   letter-spacing: 0.08em;
-  color: var(--muted);
+  color: #F3B6B6;
   text-transform: uppercase;
 }
 
@@ -96,60 +102,90 @@
   font-family: var(--mono);
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--muted);
+  letter-spacing: 0.12em;
+  color: #E29B6A;
   text-transform: uppercase;
-  padding: 10px 6px 3px;
+  margin: 0;
+  padding: 12px 6px 6px;
+  line-height: 1.3;
+  display: block;
 }
 
-[data-testid="stSidebar"] div.stButton > button {
+[data-testid="stSidebar"] div.stButton {
+  width: 100%;
+  margin: 0 !important;
+}
+
+[data-testid="stSidebar"] div.stButton > button,
+[data-testid="stSidebar"] button[data-testid^="stBaseButton-"] {
+  width: 100% !important;
+  display: flex !important;
   justify-content: flex-start !important;
+  align-items: center !important;
+  text-align: left !important;
   gap: 10px;
-  padding: 0.48rem 0.72rem !important;
+  padding: 0.5rem 0.8rem !important;
   min-height: 38px !important;
   border-radius: 9px !important;
   font-size: 13.5px !important;
   font-weight: 500 !important;
+  box-shadow: none !important;
+  outline: none !important;
   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
+[data-testid="stSidebar"] div.stButton > button > div {
+  display: flex !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  width: 100% !important;
+  text-align: left !important;
+}
+
+[data-testid="stSidebar"] div.stButton > button:focus,
+[data-testid="stSidebar"] div.stButton > button:focus-visible,
+[data-testid="stSidebar"] div.stButton > button:active {
+  box-shadow: none !important;
+  outline: none !important;
+}
+
 [data-testid="stSidebar"] div.stButton > button[kind="tertiary"] {
-  color: var(--ink-soft) !important;
+  color: #F3B6B6 !important;
   background: transparent !important;
   border: 1px solid transparent !important;
 }
 
 [data-testid="stSidebar"] div.stButton > button[kind="tertiary"]:hover {
-  color: var(--ink) !important;
-  background: var(--chip-bg) !important;
+  color: #ffffff !important;
+  background: rgba(243, 182, 182, 0.14) !important;
 }
 
 [data-testid="stSidebar"] div.stButton > button[kind="secondary"] {
-  color: var(--ink) !important;
+  color: #ffffff !important;
   font-weight: 700 !important;
-  background: color-mix(in srgb, var(--rose) 14%, transparent) !important;
-  border: 1px solid color-mix(in srgb, var(--rose) 38%, transparent) !important;
+  background: #CE4F2F !important;
+  border: 1px solid #E29B6A !important;
 }
 
 [data-testid="stSidebar"] div.stButton > button[kind="secondary"] span[data-testid="stIconMaterial"] {
-  color: var(--rose) !important;
+  color: #ffffff !important;
 }
 
 .sidebar-status {
   margin-top: 16px;
   padding: 11px 12px;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--text-color) 5%, var(--secondary-background-color));
-  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(243, 182, 182, 0.28);
   font-size: 12px;
-  color: var(--ink-soft);
+  color: #F3B6B6;
 }
 
 .sidebar-status .st-label {
   font-family: var(--mono);
   font-size: 10px;
   letter-spacing: 0.08em;
-  color: var(--muted);
+  color: #E29B6A;
   text-transform: uppercase;
   margin-bottom: 4px;
   display: flex;
@@ -161,24 +197,24 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--muted);
+  background: #F3B6B6;
   display: inline-block;
 }
 
 .st-status-dot.online {
-  background: var(--emerald);
-  box-shadow: 0 0 6px rgba(16, 185, 129, 0.7);
+  background: #10b981;
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.8);
 }
 
 .sidebar-status .st-val {
   font-weight: 600;
-  color: var(--ink);
+  color: #ffffff;
   overflow-wrap: anywhere;
 }
 
 .sidebar-status .st-meta {
   margin-top: 3px;
-  color: var(--muted);
+  color: #F3B6B6;
   font-size: 11px;
 }
 
