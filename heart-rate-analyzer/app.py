@@ -82,7 +82,7 @@ active_count = f"{len(st.session_state.data):,} titik" if st.session_state.data 
 st.sidebar.markdown(
     f'<div class="sidebar-status"><div class="st-label">DATASET AKTIF</div>'
     f'<div class="st-val">{active_label}</div>'
-    f'<div style="margin-top:3px;color:#64748b;font-size:11px">{active_count} • {st.session_state.method}</div></div>',
+    f'<div class="st-meta">{active_count} • {st.session_state.method}</div></div>',
     unsafe_allow_html=True
 )
 
@@ -256,7 +256,7 @@ if page == "Dashboard":
     <div class="hero">
       <div class="hero-copy">
         <div class="hero-tag"><span></span> PHYSIONET BIDMC • KALKULUS DIFERENSIAL</div>
-        <h1>Heart Rate <span>Analyzer</span></h1>
+        <h1>Heart Rate <span class="accent">Analyzer</span></h1>
         <p>Analisis laju perubahan detak jantung terhadap waktu menggunakan metode finite difference dan visualisasi telemetri real-time.</p>
       </div>
       <div class="hero-heart">

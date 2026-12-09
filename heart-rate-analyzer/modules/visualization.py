@@ -9,18 +9,17 @@ GREEN = "#059669"
 
 def _apply_clean_style(fig, title, uirevision):
     fig.update_layout(
-        title=dict(text=title, font=dict(size=15, color="#0F172A"), x=0.01),
-        template="plotly_white",
+        title=dict(text=title, font=dict(size=15), x=0.01),
         hovermode="x unified",
-        hoverlabel=dict(bgcolor="#0F172A", bordercolor="#1E293B", font=dict(color="#F8FAFC", size=12)),
-        font=dict(family="Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif", color="#475569", size=12),
+        hoverlabel=dict(bgcolor="#0F172A", bordercolor="#334155", font=dict(color="#F8FAFC", size=12)),
+        font=dict(family="Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif", size=12),
         margin=dict(l=16, r=16, t=52, b=18),
-        plot_bgcolor="#FFFFFF",
-        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="rgba(0,0,0,0)",
+        paper_bgcolor="rgba(0,0,0,0)",
         uirevision=uirevision,
     )
-    fig.update_xaxes(showgrid=True, gridcolor="#F1F5F9", zeroline=False, showline=True, linecolor="#E2E8F0")
-    fig.update_yaxes(showgrid=True, gridcolor="#F1F5F9", zeroline=False, showline=False)
+    fig.update_xaxes(showgrid=True, gridcolor="rgba(148, 163, 184, 0.16)", zeroline=False, showline=True, linecolor="rgba(148, 163, 184, 0.25)")
+    fig.update_yaxes(showgrid=True, gridcolor="rgba(148, 163, 184, 0.16)", zeroline=False, showline=False)
 
 
 def _padded_range(series, min_pad=1.0):

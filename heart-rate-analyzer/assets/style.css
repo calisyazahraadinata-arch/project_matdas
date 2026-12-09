@@ -1,33 +1,34 @@
-/* Heart Rate Analyzer — Precision Clinical & Telemetry UI */
+/* Heart Rate Analyzer — Adaptive Light & Dark Clinical Telemetry UI */
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
 
 :root {
-  --bg: #f6f7f9;
-  --surface: #ffffff;
-  --ink: #0f172a;
-  --ink-soft: #475569;
-  --muted: #64748b;
-  --border: #e2e8f0;
   --rose: #e11d48;
-  --cobalt: #2563eb;
-  --emerald: #059669;
+  --cobalt: #3b82f6;
+  --emerald: #10b981;
   --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
-html, body, [class*="css"] {
+.stApp,
+[data-testid="stSidebar"] {
+  --ink: var(--text-color);
+  --ink-soft: color-mix(in srgb, var(--text-color) 76%, transparent);
+  --muted: color-mix(in srgb, var(--text-color) 56%, transparent);
+  --border: color-mix(in srgb, var(--text-color) 13%, transparent);
+  --card-bg: color-mix(in srgb, var(--text-color) 4%, var(--background-color));
+  --chip-bg: color-mix(in srgb, var(--text-color) 8%, var(--background-color));
   font-family: var(--sans);
-}
-
-.stApp {
-  background: var(--bg);
   color: var(--ink);
 }
 
+.stApp {
+  background: var(--background-color);
+}
+
 [data-testid="stHeader"] {
-  background: rgba(246, 247, 249, 0.85);
+  background: color-mix(in srgb, var(--background-color) 86%, transparent);
   backdrop-filter: blur(8px);
-  border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+  border-bottom: 1px solid var(--border);
 }
 
 [data-testid="stAppDeployButton"] {
@@ -42,7 +43,7 @@ html, body, [class*="css"] {
 
 /* Sidebar Rail */
 [data-testid="stSidebar"] {
-  background: var(--surface);
+  background: var(--secondary-background-color);
   border-right: 1px solid var(--border);
 }
 
@@ -63,11 +64,12 @@ html, body, [class*="css"] {
   width: 34px;
   height: 34px;
   border-radius: 9px;
-  background: var(--ink);
+  background: #0f172a;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   color: #ffffff;
   display: grid;
   place-items: center;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: -0.5px;
   position: relative;
@@ -76,13 +78,13 @@ html, body, [class*="css"] {
 .sidebar-brand .brand-mark::after {
   content: "";
   position: absolute;
-  top: -2px;
-  right: -2px;
-  width: 8px;
-  height: 8px;
+  top: -3px;
+  right: -3px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   background: var(--rose);
-  border: 2px solid #ffffff;
+  border: 2px solid var(--secondary-background-color);
 }
 
 .sidebar-brand b {
@@ -106,7 +108,7 @@ html, body, [class*="css"] {
   margin-top: 14px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: #f8fafc;
+  background: var(--card-bg);
   border: 1px solid var(--border);
   font-size: 12px;
   color: var(--ink-soft);
@@ -127,6 +129,12 @@ html, body, [class*="css"] {
   overflow-wrap: anywhere;
 }
 
+.sidebar-status .st-meta {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
 /* Custom Clean Sidebar Nav (Hide default radio dots) */
 [data-testid="stSidebar"] [data-testid="stRadio"] > label {
   font-family: var(--mono);
@@ -138,29 +146,30 @@ html, body, [class*="css"] {
 }
 
 [data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] {
-  gap: 3px;
+  gap: 4px;
 }
 
 [data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] label {
   width: 100%;
-  padding: 8px 11px;
+  padding: 8px 12px;
   border-radius: 8px;
   border: 1px solid transparent;
-  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  transition: background 0.14s ease, border-color 0.14s ease;
   cursor: pointer;
 }
 
-[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] label > div:first-child {
-  display: none;
+[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] label > div:not(:has(p)) {
+  display: none !important;
 }
 
 [data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] label:hover {
-  background: #f8fafc;
+  background: var(--card-bg);
 }
 
 [data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) {
-  background: #f1f5f9;
-  border-color: #e2e8f0;
+  background: var(--chip-bg);
+  border-color: var(--border);
+  border-left: 3px solid var(--rose);
 }
 
 [data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] label p {
@@ -207,8 +216,8 @@ html, body, [class*="css"] {
 
 /* Editorial Hero */
 .hero {
-  background: var(--surface);
-  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+  background: var(--card-bg);
+  background-image: radial-gradient(color-mix(in srgb, var(--text-color) 16%, transparent) 1px, transparent 1px);
   background-size: 22px 22px;
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -219,7 +228,6 @@ html, body, [class*="css"] {
   justify-content: space-between;
   gap: 24px;
   overflow: hidden;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
   position: relative;
 }
 
@@ -227,7 +235,7 @@ html, body, [class*="css"] {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #ffffff 42%, rgba(255, 255, 255, 0.72) 100%);
+  background: linear-gradient(90deg, var(--card-bg) 42%, transparent 100%);
   pointer-events: none;
 }
 
@@ -246,7 +254,7 @@ html, body, [class*="css"] {
   font-weight: 600;
   letter-spacing: 0.08em;
   color: var(--ink-soft);
-  background: #f8fafc;
+  background: var(--chip-bg);
   border: 1px solid var(--border);
   padding: 5px 10px;
   border-radius: 6px;
@@ -261,7 +269,7 @@ html, body, [class*="css"] {
 }
 
 .hero h1 {
-  color: var(--ink);
+  color: var(--ink) !important;
   font-size: clamp(1.9rem, 3.6vw, 2.75rem);
   font-weight: 800;
   letter-spacing: -0.04em;
@@ -269,8 +277,8 @@ html, body, [class*="css"] {
   margin: 0.65rem 0 0.45rem;
 }
 
-.hero h1 span {
-  color: var(--rose);
+.hero h1 span.accent {
+  color: var(--rose) !important;
 }
 
 .hero p {
@@ -307,7 +315,7 @@ html, body, [class*="css"] {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 10px 16px rgba(15, 23, 42, 0.12));
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.25));
 }
 
 @keyframes heartBeat {
@@ -321,8 +329,8 @@ html, body, [class*="css"] {
 /* Oscilloscope ECG Bar */
 .ekg-wrap {
   margin: 12px 0 22px;
-  background: #0f172a;
-  border: 1px solid #1e293b;
+  background: #0b1120;
+  border: 1px solid rgba(148, 163, 184, 0.2);
   border-radius: 12px;
   padding: 10px 16px 6px;
   overflow: hidden;
@@ -337,7 +345,7 @@ html, body, [class*="css"] {
 
 .ekg-label {
   font-family: var(--mono);
-  color: #94a3b8;
+  color: #cbd5e1;
   font-size: 10px;
   letter-spacing: 0.1em;
   font-weight: 600;
@@ -358,7 +366,7 @@ html, body, [class*="css"] {
   height: 7px;
   border-radius: 50%;
   background: #f43f5e;
-  box-shadow: 0 0 8px rgba(244, 63, 94, 0.8);
+  box-shadow: 0 0 8px rgba(244, 63, 94, 0.85);
   display: inline-block;
 }
 
@@ -370,7 +378,7 @@ html, body, [class*="css"] {
 
 .ekg-track {
   fill: none;
-  stroke: rgba(244, 63, 94, 0.18);
+  stroke: rgba(244, 63, 94, 0.2);
   stroke-width: 2;
 }
 
@@ -404,18 +412,17 @@ html, body, [class*="css"] {
 }
 
 .metric-card {
-  background: var(--surface);
+  background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 15px 17px;
   min-height: 104px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
   position: relative;
 }
 
 .metric-card.blue { border-left: 3px solid var(--cobalt); }
 .metric-card.red { border-left: 3px solid var(--rose); }
-.metric-card.dark { border-left: 3px solid var(--ink); }
+.metric-card.dark { border-left: 3px solid var(--muted); }
 
 .metric-label {
   font-family: var(--mono);
@@ -444,11 +451,10 @@ html, body, [class*="css"] {
 }
 
 [data-testid="stMetric"] {
-  background: var(--surface);
+  background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 14px 16px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
 }
 
 [data-testid="stMetricLabel"] {
@@ -462,15 +468,14 @@ html, body, [class*="css"] {
 }
 
 [data-testid="stPlotlyChart"] {
-  background: var(--surface);
+  background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 8px 10px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
 }
 
 .heart-panel {
-  background: var(--surface);
+  background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: 12px;
   min-height: 196px;
@@ -498,11 +503,10 @@ html, body, [class*="css"] {
 }
 
 .source-card, .info-card, .welcome-card, .content-panel, .formula-panel, .db-card {
-  background: var(--surface);
+  background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 18px 20px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
 }
 
 .source-label {
@@ -515,9 +519,8 @@ html, body, [class*="css"] {
   text-transform: uppercase;
 }
 
-.source-card b {
+.source-card b, .info-card b {
   color: var(--ink);
-  overflow-wrap: anywhere;
 }
 
 .source-card p, .info-card p, .welcome-card p, .formula-panel p, .db-card p {
@@ -544,9 +547,9 @@ html, body, [class*="css"] {
 
 /* Live Instrument Telemetry Strip */
 .live-strip {
-  background: #0f172a;
+  background: #0b1120;
   color: #f8fafc;
-  border: 1px solid #1e293b;
+  border: 1px solid rgba(148, 163, 184, 0.2);
   border-radius: 12px;
   padding: 11px 16px;
   margin: 0.35rem 0 0.85rem;
@@ -626,14 +629,14 @@ div.stButton > button, div.stDownloadButton > button, .stLinkButton a {
 }
 
 div.stButton > button[kind="primary"] {
-  background: var(--ink);
-  border-color: var(--ink);
+  background: var(--rose);
+  border-color: var(--rose);
   color: #ffffff;
 }
 
 div.stButton > button[kind="primary"]:hover {
-  background: #1e293b;
-  border-color: #1e293b;
+  background: #be123c;
+  border-color: #be123c;
 }
 
 .stAlert {
