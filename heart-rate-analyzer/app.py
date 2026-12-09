@@ -1,4 +1,5 @@
 import streamlit as st
+import streamlit.components.v1 as components
 import pandas as pd
 import requests
 import base64
@@ -10,9 +11,7 @@ from modules.calculus import (
     calculate_derivative, classify_change, get_statistics,
     create_calculation_example
 )
-from modules.visualization import (
-    heart_rate_chart, derivative_chart, comparison_chart
-)
+from modules.visualization import animated_telemetry_html
 from modules.report_generator import build_report
 from modules.database import (
     test_connection, get_db_config, save_analysis,
@@ -52,26 +51,11 @@ if "threshold" not in st.session_state:
     st.session_state.threshold = 0.05
 if "preprocessing" not in st.session_state:
     st.session_state.preprocessing = None
-if "anim_idx" not in st.session_state:
-    st.session_state.anim_idx = 2
-if "anim_playing" not in st.session_state:
-    st.session_state.anim_playing = True
-if "anim_mode" not in st.session_state:
-    st.session_state.anim_mode = "Gambar Bertahap"
-if "anim_speed" not in st.session_state:
-    st.session_state.anim_speed = "2x"
-if "anim_loop" not in st.session_state:
-    st.session_state.anim_loop = True
-if "anim_sig" not in st.session_state:
-    st.session_state.anim_sig = None
 if "page" not in st.session_state:
     st.session_state.page = "Dashboard"
 
 def set_page(target_page):
     st.session_state.page = target_page
-    for prefix in ("dash", "viz"):
-        for suffix in ("mode", "speed", "loop", "scrub"):
-            st.session_state.pop(f"{prefix}_{suffix}", None)
 
 # Navigasi
 st.sidebar.html(
@@ -188,178 +172,28 @@ def ekg_animation():
     </div>
     """, unsafe_allow_html=True)
 
-def sync_animation_state(result):
-    sig = (
-        st.session_state.source,
-        len(result),
-        float(result["Waktu"].iloc[0]),
-        float(result["Waktu"].iloc[-1]),
+def get_is_dark_theme():
+    try:
+        t = st.context.theme.type
+        if t == "dark":
+            return True
+        if t == "light":
+            return False
+    except Exception:
+        pass
+    return None
+
+def render_smooth_charts(result, show_comparison=True):
+    height = 980 if show_comparison else 705
+    components.html(
+        animated_telemetry_html(
+            result,
+            show_comparison=show_comparison,
+            is_dark=get_is_dark_theme(),
+        ),
+        height=height,
+        scrolling=False,
     )
-    if st.session_state.anim_sig != sig:
-        st.session_state.anim_sig = sig
-        st.session_state.anim_idx = min(2, len(result))
-    min_idx = min(2, len(result))
-    st.session_state.anim_idx = max(min_idx, min(int(st.session_state.anim_idx), len(result)))
-
-def slice_for_animation(result, idx, mode, window_points=60):
-    if mode == "Monitor Berjalan":
-        start = max(0, idx - window_points)
-        df_slice = result.iloc[start:idx]
-        t_min_all = float(result["Waktu"].iloc[0])
-        t_max_all = float(result["Waktu"].iloc[-1])
-        if len(result) <= window_points:
-            x_range = [t_min_all, t_max_all]
-        elif idx <= window_points:
-            end_t = float(result["Waktu"].iloc[min(window_points - 1, len(result) - 1)])
-            x_range = [t_min_all, end_t]
-        else:
-            x_range = [float(df_slice["Waktu"].iloc[0]), float(df_slice["Waktu"].iloc[-1])]
-        return df_slice, x_range
-    return result.iloc[:idx], None
-
-def render_live_strip(row, playing, idx, total):
-    dot_cls = "live-dot" if playing else "live-dot paused"
-    status_txt = "LIVE DATA" if playing else "DIJEDA"
-    deriv = row["Turunan"]
-    deriv_txt = f"{deriv:+.4f} BPM/detik" if pd.notna(deriv) else "—"
-    cond = row["Kondisi"]
-    cond_cls = "cond-up" if cond == "Meningkat" else ("cond-down" if cond == "Menurun" else "cond-flat")
-    st.markdown(f"""
-    <div class="live-strip">
-      <div class="live-badge"><span class="{dot_cls}"></span> {status_txt} ({idx}/{total})</div>
-      <div class="live-values">
-        <span>Waktu: <b>{row['Waktu']:.2f} detik</b></span>
-        <span>HR: <b>{row['BPM']:.2f} BPM</b></span>
-        <span>Turunan: <b>{deriv_txt}</b></span>
-        <span class="cond-pill {cond_cls}">{cond}</span>
-      </div>
-    </div>
-    """, unsafe_allow_html=True)
-
-def render_chart_stack(result, chart_keys, include_comparison=True):
-    mode = st.session_state.anim_mode
-    if mode == "Statis (Semua Data)":
-        st.plotly_chart(heart_rate_chart(result), use_container_width=True, key=chart_keys[0], config=PLOTLY_CONFIG)
-        st.plotly_chart(derivative_chart(result), use_container_width=True, key=chart_keys[1], config=PLOTLY_CONFIG)
-        if include_comparison:
-            st.plotly_chart(comparison_chart(result), use_container_width=True, key=chart_keys[2], config=PLOTLY_CONFIG)
-        return
-
-    idx = st.session_state.anim_idx
-    df_slice, x_range = slice_for_animation(result, idx, mode)
-    st.progress(idx / len(result))
-    render_live_strip(df_slice.iloc[-1], st.session_state.anim_playing, idx, len(result))
-    st.plotly_chart(
-        heart_rate_chart(df_slice, full_df=result, x_range=x_range, show_cursor=True),
-        use_container_width=True,
-        key=chart_keys[0],
-        config=PLOTLY_CONFIG,
-    )
-    st.plotly_chart(
-        derivative_chart(df_slice, full_df=result, x_range=x_range, show_cursor=True),
-        use_container_width=True,
-        key=chart_keys[1],
-        config=PLOTLY_CONFIG,
-    )
-    if include_comparison:
-        st.plotly_chart(
-            comparison_chart(df_slice, full_df=result, x_range=x_range, show_cursor=True),
-            use_container_width=True,
-            key=chart_keys[2],
-            config=PLOTLY_CONFIG,
-        )
-
-@st.fragment(run_every=0.2)
-def live_charts_fragment(result, chart_keys, include_comparison=True):
-    speed_map = {"1x": 1, "2x": 2, "5x": 5, "10x": 10}
-    base = max(1, len(result) / 240)
-    step = max(1, round(base * speed_map.get(st.session_state.anim_speed, 2)))
-    idx = st.session_state.anim_idx + step
-    if idx > len(result):
-        if st.session_state.anim_loop:
-            idx = min(2, len(result))
-        else:
-            idx = len(result)
-            st.session_state.anim_playing = False
-            st.session_state.anim_idx = idx
-            st.rerun(scope="app")
-    st.session_state.anim_idx = idx
-    render_chart_stack(result, chart_keys, include_comparison=include_comparison)
-
-def render_animated_charts_section(result, chart_keys, include_comparison=True, key_prefix="viz"):
-    sync_animation_state(result)
-
-    c_play, c_reset, c_mode, c_speed, c_loop = st.columns([0.95, 0.9, 2.3, 1.35, 1.0])
-    with c_play:
-        play_label = "Jeda" if st.session_state.anim_playing else "Putar"
-        if st.button(
-            play_label,
-            key=f"{key_prefix}_play",
-            use_container_width=True,
-            type="primary",
-            disabled=(st.session_state.anim_mode == "Statis (Semua Data)"),
-        ):
-            if not st.session_state.anim_playing and st.session_state.anim_idx >= len(result):
-                st.session_state.anim_idx = min(2, len(result))
-            st.session_state.anim_playing = not st.session_state.anim_playing
-            st.rerun()
-    with c_reset:
-        if st.button(
-            "Ulangi",
-            key=f"{key_prefix}_reset",
-            use_container_width=True,
-            disabled=(st.session_state.anim_mode == "Statis (Semua Data)"),
-        ):
-            st.session_state.anim_idx = min(2, len(result))
-            st.session_state.anim_playing = True
-            st.rerun()
-    with c_mode:
-        mode_options = ["Gambar Bertahap", "Monitor Berjalan", "Statis (Semua Data)"]
-        selected_mode = st.segmented_control(
-            "Mode tampilan",
-            mode_options,
-            default=st.session_state.anim_mode,
-            key=f"{key_prefix}_mode",
-            label_visibility="collapsed",
-        )
-        if selected_mode:
-            st.session_state.anim_mode = selected_mode
-    with c_speed:
-        speed_options = ["1x", "2x", "5x", "10x"]
-        selected_speed = st.segmented_control(
-            "Kecepatan",
-            speed_options,
-            default=st.session_state.anim_speed,
-            key=f"{key_prefix}_speed",
-            label_visibility="collapsed",
-            disabled=(st.session_state.anim_mode == "Statis (Semua Data)"),
-        )
-        if selected_speed:
-            st.session_state.anim_speed = selected_speed
-    with c_loop:
-        st.session_state.anim_loop = st.checkbox(
-            "Loop",
-            value=st.session_state.anim_loop,
-            key=f"{key_prefix}_loop",
-            disabled=(st.session_state.anim_mode == "Statis (Semua Data)"),
-        )
-
-    scrub_key = f"{key_prefix}_scrub"
-    if st.session_state.anim_mode == "Statis (Semua Data)":
-        st.session_state.pop(scrub_key, None)
-        render_chart_stack(result, chart_keys, include_comparison=include_comparison)
-    elif st.session_state.anim_playing:
-        st.session_state.pop(scrub_key, None)
-        live_charts_fragment(result, chart_keys, include_comparison=include_comparison)
-    else:
-        st.session_state.anim_idx = st.slider(
-            "Geser posisi titik data",
-            min_value=min(2, len(result)),
-            max_value=len(result),
-            value=int(st.session_state.anim_idx),
-            key=scrub_key,
-        )
-        render_chart_stack(result, chart_keys, include_comparison=include_comparison)
 
 # Header dashboard
 if page == "Dashboard":
@@ -422,7 +256,7 @@ if page == "Dashboard":
         with chart_col:
             st.markdown('<div class="section-title">Tren & Laju Perubahan Detak Jantung</div>', unsafe_allow_html=True)
             st.markdown('<div class="panel-caption">Animasi telemetri Heart Rate (BPM) dan turunan pertama f′(t) sesuai dataset aktif</div>', unsafe_allow_html=True)
-            render_animated_charts_section(result, ("dash_hr", "dash_deriv"), include_comparison=False, key_prefix="dash")
+            render_smooth_charts(result, show_comparison=False)
         with side_col:
             st.markdown('<div class="section-title">Rekaman aktif</div>', unsafe_allow_html=True)
             if HEART_IMAGE.exists():
@@ -544,7 +378,7 @@ elif page == "Analisis Kalkulus":
 elif page == "Visualisasi Grafik":
     if require_data():
         result = get_analysis()
-        render_animated_charts_section(result, ("viz_hr", "viz_deriv", "viz_comp"), include_comparison=True, key_prefix="viz")
+        render_smooth_charts(result, show_comparison=True)
 
 # Results
 elif page == "Hasil Analisis":
