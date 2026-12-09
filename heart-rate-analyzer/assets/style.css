@@ -1,0 +1,649 @@
+/* Heart Rate Analyzer — Precision Clinical & Telemetry UI */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
+
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --ink: #0f172a;
+  --ink-soft: #475569;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --rose: #e11d48;
+  --cobalt: #2563eb;
+  --emerald: #059669;
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+html, body, [class*="css"] {
+  font-family: var(--sans);
+}
+
+.stApp {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+[data-testid="stHeader"] {
+  background: rgba(246, 247, 249, 0.85);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+}
+
+[data-testid="stAppDeployButton"] {
+  display: none;
+}
+
+.block-container {
+  padding-top: 1.6rem;
+  padding-bottom: 3rem;
+  max-width: 1380px;
+}
+
+/* Sidebar Rail */
+[data-testid="stSidebar"] {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+}
+
+[data-testid="stSidebar"] > div {
+  padding-top: 1.25rem;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 6px 4px 16px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-brand .brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--ink);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  position: relative;
+}
+
+.sidebar-brand .brand-mark::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rose);
+  border: 2px solid #ffffff;
+}
+
+.sidebar-brand b {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  display: block;
+  line-height: 1.15;
+}
+
+.sidebar-brand span {
+  font-size: 10px;
+  font-family: var(--mono);
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.sidebar-status {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.sidebar-status .st-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+
+.sidebar-status .st-val {
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+/* Custom Clean Sidebar Nav (Hide default radio dots) */
+[data-testid="stSidebar"] [data-testid="stRadio"] > label {
+  font-family: var(--mono);
+  font-size: 10px !important;
+  letter-spacing: 0.09em;
+  color: var(--muted) !important;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] {
+  gap: 3px;
+}
+
+[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] label {
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  cursor: pointer;
+}
+
+[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] label > div:first-child {
+  display: none;
+}
+
+[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] label:hover {
+  background: #f8fafc;
+}
+
+[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) {
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+}
+
+[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] label p {
+  color: var(--ink-soft) !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  margin: 0 !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) p {
+  color: var(--ink) !important;
+  font-weight: 700 !important;
+}
+
+/* Page Heading */
+.page-heading {
+  margin: 0 0 1.25rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.eyebrow {
+  font-family: var(--mono);
+  color: var(--cobalt);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.page-heading h1 {
+  color: var(--ink);
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin: 0.2rem 0 0.25rem;
+}
+
+.page-heading p {
+  color: var(--muted);
+  font-size: 0.92rem;
+  margin: 0;
+}
+
+/* Editorial Hero */
+.hero {
+  background: var(--surface);
+  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+  background-size: 22px 22px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 26px 32px;
+  min-height: 215px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  position: relative;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #ffffff 42%, rgba(255, 255, 255, 0.72) 100%);
+  pointer-events: none;
+}
+
+.hero-copy {
+  max-width: 66%;
+  position: relative;
+  z-index: 2;
+}
+
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  padding: 5px 10px;
+  border-radius: 6px;
+  text-transform: uppercase;
+}
+
+.hero-tag span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--rose);
+}
+
+.hero h1 {
+  color: var(--ink);
+  font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+  margin: 0.65rem 0 0.45rem;
+}
+
+.hero h1 span {
+  color: var(--rose);
+}
+
+.hero p {
+  color: var(--ink-soft);
+  font-size: 0.96rem;
+  line-height: 1.5;
+  margin: 0;
+  max-width: 540px;
+}
+
+.hero-heart {
+  width: 195px;
+  height: 175px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+}
+
+.heart-pulse {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: heartBeat 1.25s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.heart-pulse img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 16px rgba(15, 23, 42, 0.12));
+}
+
+@keyframes heartBeat {
+  0%, 100% { transform: scale(1); }
+  12% { transform: scale(1.045); }
+  24% { transform: scale(1); }
+  38% { transform: scale(1.028); }
+  52% { transform: scale(1); }
+}
+
+/* Oscilloscope ECG Bar */
+.ekg-wrap {
+  margin: 12px 0 22px;
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 12px;
+  padding: 10px 16px 6px;
+  overflow: hidden;
+}
+
+.ekg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2px;
+}
+
+.ekg-label {
+  font-family: var(--mono);
+  color: #94a3b8;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ekg-meta {
+  font-family: var(--mono);
+  color: #64748b;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+
+.ekg-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f43f5e;
+  box-shadow: 0 0 8px rgba(244, 63, 94, 0.8);
+  display: inline-block;
+}
+
+.ekg-svg {
+  width: 100%;
+  height: 44px;
+  display: block;
+}
+
+.ekg-track {
+  fill: none;
+  stroke: rgba(244, 63, 94, 0.18);
+  stroke-width: 2;
+}
+
+.ekg-trace {
+  fill: none;
+  stroke: #f43f5e;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 180 520;
+  animation: ekgFlow 3.1s linear infinite;
+}
+
+@keyframes ekgFlow {
+  to { stroke-dashoffset: -700; }
+}
+
+/* Section Headers & Cards */
+.section-title {
+  color: var(--ink);
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  margin: 1.1rem 0 0.55rem;
+}
+
+.panel-caption {
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin: -0.35rem 0 0.45rem;
+}
+
+.metric-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 15px 17px;
+  min-height: 104px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  position: relative;
+}
+
+.metric-card.blue { border-left: 3px solid var(--cobalt); }
+.metric-card.red { border-left: 3px solid var(--rose); }
+.metric-card.dark { border-left: 3px solid var(--ink); }
+
+.metric-label {
+  font-family: var(--mono);
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  min-height: 24px;
+}
+
+.metric-value {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  font-size: 1.85rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.metric-note {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+[data-testid="stMetric"] {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+[data-testid="stMetricLabel"] {
+  color: var(--muted);
+}
+
+[data-testid="stMetricValue"] {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-testid="stPlotlyChart"] {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 10px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.heart-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  min-height: 196px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.heart-panel .heart-pulse {
+  width: 155px;
+  height: 148px;
+}
+
+.heart-caption {
+  font-family: var(--mono);
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+  padding-top: 4px;
+}
+
+.source-card, .info-card, .welcome-card, .content-panel, .formula-panel, .db-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.source-label {
+  font-family: var(--mono);
+  color: var(--cobalt);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+
+.source-card b {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.source-card p, .info-card p, .welcome-card p, .formula-panel p, .db-card p {
+  color: var(--ink-soft);
+  font-size: 0.87rem;
+  line-height: 1.5;
+  margin: 0.4rem 0 0;
+}
+
+.welcome-card h3, .formula-panel h3 {
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0.35rem 0 0.25rem;
+}
+
+.formula {
+  font-family: var(--mono);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--cobalt);
+  padding: 0.6rem 0 0.25rem;
+}
+
+/* Live Instrument Telemetry Strip */
+.live-strip {
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #1e293b;
+  border-radius: 12px;
+  padding: 11px 16px;
+  margin: 0.35rem 0 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.live-badge {
+  font-family: var(--mono);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #e2e8f0;
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f43f5e;
+  box-shadow: 0 0 8px rgba(244, 63, 94, 0.9);
+  animation: livePulse 1.2s ease-in-out infinite;
+}
+
+.live-dot.paused {
+  background: #64748b;
+  box-shadow: none;
+  animation: none;
+}
+
+@keyframes livePulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.22); opacity: 0.6; }
+}
+
+.live-values {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.live-values b {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.cond-pill {
+  font-family: var(--mono);
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.cond-up { background: rgba(244, 63, 94, 0.18); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35); }
+.cond-down { background: rgba(59, 130, 246, 0.18); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); }
+.cond-flat { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+
+/* Buttons & Inputs */
+div.stButton > button, div.stDownloadButton > button, .stLinkButton a {
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 13.5px;
+  border-color: var(--border);
+}
+
+div.stButton > button[kind="primary"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+}
+
+div.stButton > button[kind="primary"]:hover {
+  background: #1e293b;
+  border-color: #1e293b;
+}
+
+.stAlert {
+  border-radius: 10px;
+}
+
+@media (max-width: 760px) {
+  .hero { padding: 18px 20px; min-height: 165px; }
+  .hero-heart { width: 115px; height: 125px; }
+  .hero-copy { max-width: 68%; }
+  .hero h1 { font-size: 1.65rem; }
+  .hero p { font-size: 0.84rem; }
+}
