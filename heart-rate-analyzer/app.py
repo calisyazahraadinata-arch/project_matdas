@@ -69,6 +69,9 @@ if "page" not in st.session_state:
 
 def set_page(target_page):
     st.session_state.page = target_page
+    for prefix in ("dash", "viz"):
+        for suffix in ("mode", "speed", "loop", "scrub"):
+            st.session_state.pop(f"{prefix}_{suffix}", None)
 
 # Navigasi
 st.sidebar.html(
@@ -283,6 +286,81 @@ def live_charts_fragment(result, chart_keys, include_comparison=True):
     st.session_state.anim_idx = idx
     render_chart_stack(result, chart_keys, include_comparison=include_comparison)
 
+def render_animated_charts_section(result, chart_keys, include_comparison=True, key_prefix="viz"):
+    sync_animation_state(result)
+
+    c_play, c_reset, c_mode, c_speed, c_loop = st.columns([0.95, 0.9, 2.3, 1.35, 1.0])
+    with c_play:
+        play_label = "Jeda" if st.session_state.anim_playing else "Putar"
+        if st.button(
+            play_label,
+            key=f"{key_prefix}_play",
+            use_container_width=True,
+            type="primary",
+            disabled=(st.session_state.anim_mode == "Statis (Semua Data)"),
+        ):
+            if not st.session_state.anim_playing and st.session_state.anim_idx >= len(result):
+                st.session_state.anim_idx = min(2, len(result))
+            st.session_state.anim_playing = not st.session_state.anim_playing
+            st.rerun()
+    with c_reset:
+        if st.button(
+            "Ulangi",
+            key=f"{key_prefix}_reset",
+            use_container_width=True,
+            disabled=(st.session_state.anim_mode == "Statis (Semua Data)"),
+        ):
+            st.session_state.anim_idx = min(2, len(result))
+            st.session_state.anim_playing = True
+            st.rerun()
+    with c_mode:
+        mode_options = ["Gambar Bertahap", "Monitor Berjalan", "Statis (Semua Data)"]
+        selected_mode = st.segmented_control(
+            "Mode tampilan",
+            mode_options,
+            default=st.session_state.anim_mode,
+            key=f"{key_prefix}_mode",
+            label_visibility="collapsed",
+        )
+        if selected_mode:
+            st.session_state.anim_mode = selected_mode
+    with c_speed:
+        speed_options = ["1x", "2x", "5x", "10x"]
+        selected_speed = st.segmented_control(
+            "Kecepatan",
+            speed_options,
+            default=st.session_state.anim_speed,
+            key=f"{key_prefix}_speed",
+            label_visibility="collapsed",
+            disabled=(st.session_state.anim_mode == "Statis (Semua Data)"),
+        )
+        if selected_speed:
+            st.session_state.anim_speed = selected_speed
+    with c_loop:
+        st.session_state.anim_loop = st.checkbox(
+            "Loop",
+            value=st.session_state.anim_loop,
+            key=f"{key_prefix}_loop",
+            disabled=(st.session_state.anim_mode == "Statis (Semua Data)"),
+        )
+
+    scrub_key = f"{key_prefix}_scrub"
+    if st.session_state.anim_mode == "Statis (Semua Data)":
+        st.session_state.pop(scrub_key, None)
+        render_chart_stack(result, chart_keys, include_comparison=include_comparison)
+    elif st.session_state.anim_playing:
+        st.session_state.pop(scrub_key, None)
+        live_charts_fragment(result, chart_keys, include_comparison=include_comparison)
+    else:
+        st.session_state.anim_idx = st.slider(
+            "Geser posisi titik data",
+            min_value=min(2, len(result)),
+            max_value=len(result),
+            value=int(st.session_state.anim_idx),
+            key=scrub_key,
+        )
+        render_chart_stack(result, chart_keys, include_comparison=include_comparison)
+
 # Header dashboard
 if page == "Dashboard":
     st.markdown(f"""
@@ -340,11 +418,11 @@ if page == "Dashboard":
         with c4:
             metric_card("JUMLAH PENGUKURAN", f"{len(result):,}", "baris data valid", "dark")
 
-        chart_col, side_col = st.columns([1.75, 1])
+        chart_col, side_col = st.columns([1.85, 1])
         with chart_col:
-            st.markdown('<div class="section-title">Tren detak jantung</div>', unsafe_allow_html=True)
-            st.markdown('<div class="panel-caption">Heart Rate (BPM) terhadap waktu</div>', unsafe_allow_html=True)
-            st.plotly_chart(heart_rate_chart(result), use_container_width=True, config=PLOTLY_CONFIG)
+            st.markdown('<div class="section-title">Tren & Laju Perubahan Detak Jantung</div>', unsafe_allow_html=True)
+            st.markdown('<div class="panel-caption">Animasi telemetri Heart Rate (BPM) dan turunan pertama f′(t) sesuai dataset aktif</div>', unsafe_allow_html=True)
+            render_animated_charts_section(result, ("dash_hr", "dash_deriv"), include_comparison=False, key_prefix="dash")
         with side_col:
             st.markdown('<div class="section-title">Rekaman aktif</div>', unsafe_allow_html=True)
             if HEART_IMAGE.exists():
@@ -357,8 +435,13 @@ if page == "Dashboard":
               <p>Jumlah titik pengukuran: {len(result):,}</p>
             </div>
             """, unsafe_allow_html=True)
-        st.markdown('<div class="section-title">Laju perubahan detak jantung</div>', unsafe_allow_html=True)
-        st.plotly_chart(derivative_chart(result), use_container_width=True, config=PLOTLY_CONFIG)
+            st.markdown(f"""
+            <div class="info-card" style="margin-top: 10px;">
+              <div class="source-label">PERUBAHAN TERBESAR</div>
+              <b>{stats['perubahan_terbesar']:+.4f} BPM/detik</b>
+              <p>Terdeteksi pada t = {stats['waktu_perubahan_terbesar']:.2f} detik ({st.session_state.method}).</p>
+            </div>
+            """, unsafe_allow_html=True)
         st.caption("Seluruh statistik dan grafik dihitung dari dataset yang sedang aktif. Visualisasi ini bersifat edukatif, bukan alat diagnosis.")
 
 # Upload
@@ -461,74 +544,7 @@ elif page == "Analisis Kalkulus":
 elif page == "Visualisasi Grafik":
     if require_data():
         result = get_analysis()
-        sync_animation_state(result)
-
-        c_play, c_reset, c_mode, c_speed, c_loop = st.columns([0.95, 0.9, 2.3, 1.35, 1.0])
-        with c_play:
-            play_label = "Jeda" if st.session_state.anim_playing else "Putar"
-            if st.button(
-                play_label,
-                use_container_width=True,
-                type="primary",
-                disabled=(st.session_state.anim_mode == "Statis (Semua Data)"),
-            ):
-                if not st.session_state.anim_playing and st.session_state.anim_idx >= len(result):
-                    st.session_state.anim_idx = min(2, len(result))
-                st.session_state.anim_playing = not st.session_state.anim_playing
-                st.rerun()
-        with c_reset:
-            if st.button(
-                "Ulangi",
-                use_container_width=True,
-                disabled=(st.session_state.anim_mode == "Statis (Semua Data)"),
-            ):
-                st.session_state.anim_idx = min(2, len(result))
-                st.session_state.anim_playing = True
-                st.rerun()
-        with c_mode:
-            mode_options = ["Gambar Bertahap", "Monitor Berjalan", "Statis (Semua Data)"]
-            selected_mode = st.segmented_control(
-                "Mode tampilan",
-                mode_options,
-                default=st.session_state.anim_mode,
-                label_visibility="collapsed",
-            )
-            if selected_mode:
-                st.session_state.anim_mode = selected_mode
-        with c_speed:
-            speed_options = ["1x", "2x", "5x", "10x"]
-            selected_speed = st.segmented_control(
-                "Kecepatan",
-                speed_options,
-                default=st.session_state.anim_speed,
-                label_visibility="collapsed",
-                disabled=(st.session_state.anim_mode == "Statis (Semua Data)"),
-            )
-            if selected_speed:
-                st.session_state.anim_speed = selected_speed
-        with c_loop:
-            st.session_state.anim_loop = st.checkbox(
-                "Loop",
-                value=st.session_state.anim_loop,
-                disabled=(st.session_state.anim_mode == "Statis (Semua Data)"),
-            )
-
-        viz_keys = ("viz_hr", "viz_deriv", "viz_comp")
-        if st.session_state.anim_mode == "Statis (Semua Data)":
-            st.session_state.pop("anim_scrub", None)
-            render_chart_stack(result, viz_keys, include_comparison=True)
-        elif st.session_state.anim_playing:
-            st.session_state.pop("anim_scrub", None)
-            live_charts_fragment(result, viz_keys, include_comparison=True)
-        else:
-            st.session_state.anim_idx = st.slider(
-                "Geser posisi titik data",
-                min_value=min(2, len(result)),
-                max_value=len(result),
-                value=int(st.session_state.anim_idx),
-                key="anim_scrub",
-            )
-            render_chart_stack(result, viz_keys, include_comparison=True)
+        render_animated_charts_section(result, ("viz_hr", "viz_deriv", "viz_comp"), include_comparison=True, key_prefix="viz")
 
 # Results
 elif page == "Hasil Analisis":
