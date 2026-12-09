@@ -64,23 +64,58 @@ if "anim_loop" not in st.session_state:
     st.session_state.anim_loop = True
 if "anim_sig" not in st.session_state:
     st.session_state.anim_sig = None
+if "page" not in st.session_state:
+    st.session_state.page = "Dashboard"
+
+def set_page(target_page):
+    st.session_state.page = target_page
 
 # Navigasi
 st.sidebar.markdown(
-    '<div class="sidebar-brand"><span class="brand-mark">HR</span>'
-    '<div><b>Heart Rate</b><span>CALCULUS ANALYZER</span></div></div>',
+    '<div class="sidebar-brand"><span class="brand-mark">'
+    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'
+    '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>'
+    '</span><div><b>Heart Rate</b><span>CALCULUS ANALYZER</span></div></div>',
     unsafe_allow_html=True
 )
-page = st.sidebar.radio(
-    "NAVIGASI",
-    ["Dashboard", "Upload Dataset", "Data Detak Jantung",
-     "Analisis Kalkulus", "Visualisasi Grafik", "Hasil Analisis",
-     "Database MySQL", "Tentang Aplikasi"]
-)
+
+NAV_GROUPS = [
+    ("UTAMA", [
+        ("Dashboard", ":material/space_dashboard:"),
+        ("Upload Dataset", ":material/upload_file:"),
+    ]),
+    ("ANALISIS", [
+        ("Data Detak Jantung", ":material/table_rows:"),
+        ("Analisis Kalkulus", ":material/functions:"),
+        ("Visualisasi Grafik", ":material/monitoring:"),
+        ("Hasil Analisis", ":material/analytics:"),
+    ]),
+    ("SISTEM", [
+        ("Database MySQL", ":material/database:"),
+        ("Tentang Aplikasi", ":material/info:"),
+    ]),
+]
+
+for group_title, items in NAV_GROUPS:
+    st.sidebar.markdown(f'<div class="nav-section">{group_title}</div>', unsafe_allow_html=True)
+    for item_label, item_icon in items:
+        is_active = st.session_state.page == item_label
+        st.sidebar.button(
+            item_label,
+            key=f"nav_{item_label}",
+            icon=item_icon,
+            type="secondary" if is_active else "tertiary",
+            use_container_width=True,
+            on_click=set_page,
+            args=(item_label,),
+        )
+
+page = st.session_state.page
 active_label = st.session_state.source or "Belum ada dataset"
 active_count = f"{len(st.session_state.data):,} titik" if st.session_state.data is not None else "Menunggu CSV / MySQL"
+dot_cls = "st-status-dot online" if st.session_state.data is not None else "st-status-dot"
 st.sidebar.markdown(
-    f'<div class="sidebar-status"><div class="st-label">DATASET AKTIF</div>'
+    f'<div class="sidebar-status"><div class="st-label"><span class="{dot_cls}"></span> DATASET AKTIF</div>'
     f'<div class="st-val">{active_label}</div>'
     f'<div class="st-meta">{active_count} • {st.session_state.method}</div></div>',
     unsafe_allow_html=True

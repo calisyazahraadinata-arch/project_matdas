@@ -26,8 +26,7 @@
 }
 
 [data-testid="stHeader"] {
-  background: color-mix(in srgb, var(--background-color) 86%, transparent);
-  backdrop-filter: blur(8px);
+  background: var(--background-color);
   border-bottom: 1px solid var(--border);
 }
 
@@ -36,7 +35,7 @@
 }
 
 .block-container {
-  padding-top: 1.6rem;
+  padding-top: 3.75rem;
   padding-bottom: 3rem;
   max-width: 1380px;
 }
@@ -48,43 +47,32 @@
 }
 
 [data-testid="stSidebar"] > div {
-  padding-top: 1.25rem;
+  padding-top: 1.15rem;
+}
+
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
+  gap: 0.28rem;
 }
 
 .sidebar-brand {
   display: flex;
   align-items: center;
   gap: 11px;
-  padding: 6px 4px 16px;
-  margin-bottom: 10px;
+  padding: 4px 2px 14px;
+  margin-bottom: 6px;
   border-bottom: 1px solid var(--border);
 }
 
 .sidebar-brand .brand-mark {
   width: 34px;
   height: 34px;
-  border-radius: 9px;
-  background: #0f172a;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
   color: #ffffff;
   display: grid;
   place-items: center;
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: -0.5px;
-  position: relative;
-}
-
-.sidebar-brand .brand-mark::after {
-  content: "";
-  position: absolute;
-  top: -3px;
-  right: -3px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--rose);
-  border: 2px solid var(--secondary-background-color);
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(225, 29, 72, 0.28);
 }
 
 .sidebar-brand b {
@@ -104,11 +92,54 @@
   text-transform: uppercase;
 }
 
+.nav-section {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  text-transform: uppercase;
+  padding: 10px 6px 3px;
+}
+
+[data-testid="stSidebar"] div.stButton > button {
+  justify-content: flex-start !important;
+  gap: 10px;
+  padding: 0.48rem 0.72rem !important;
+  min-height: 38px !important;
+  border-radius: 9px !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+[data-testid="stSidebar"] div.stButton > button[kind="tertiary"] {
+  color: var(--ink-soft) !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+}
+
+[data-testid="stSidebar"] div.stButton > button[kind="tertiary"]:hover {
+  color: var(--ink) !important;
+  background: var(--chip-bg) !important;
+}
+
+[data-testid="stSidebar"] div.stButton > button[kind="secondary"] {
+  color: var(--ink) !important;
+  font-weight: 700 !important;
+  background: color-mix(in srgb, var(--rose) 14%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--rose) 38%, transparent) !important;
+}
+
+[data-testid="stSidebar"] div.stButton > button[kind="secondary"] span[data-testid="stIconMaterial"] {
+  color: var(--rose) !important;
+}
+
 .sidebar-status {
-  margin-top: 14px;
-  padding: 10px 12px;
+  margin-top: 16px;
+  padding: 11px 12px;
   border-radius: 10px;
-  background: var(--card-bg);
+  background: color-mix(in srgb, var(--text-color) 5%, var(--secondary-background-color));
   border: 1px solid var(--border);
   font-size: 12px;
   color: var(--ink-soft);
@@ -117,10 +148,26 @@
 .sidebar-status .st-label {
   font-family: var(--mono);
   font-size: 10px;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.08em;
   color: var(--muted);
   text-transform: uppercase;
-  margin-bottom: 3px;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.st-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+  display: inline-block;
+}
+
+.st-status-dot.online {
+  background: var(--emerald);
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.7);
 }
 
 .sidebar-status .st-val {
@@ -133,55 +180,6 @@
   margin-top: 3px;
   color: var(--muted);
   font-size: 11px;
-}
-
-/* Custom Clean Sidebar Nav (Hide default radio dots) */
-[data-testid="stSidebar"] [data-testid="stRadio"] > label {
-  font-family: var(--mono);
-  font-size: 10px !important;
-  letter-spacing: 0.09em;
-  color: var(--muted) !important;
-  text-transform: uppercase;
-  margin-bottom: 4px;
-}
-
-[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] {
-  gap: 4px;
-}
-
-[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] label {
-  width: 100%;
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  transition: background 0.14s ease, border-color 0.14s ease;
-  cursor: pointer;
-}
-
-[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] label > div:not(:has(p)) {
-  display: none !important;
-}
-
-[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] label:hover {
-  background: var(--card-bg);
-}
-
-[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) {
-  background: var(--chip-bg);
-  border-color: var(--border);
-  border-left: 3px solid var(--rose);
-}
-
-[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] label p {
-  color: var(--ink-soft) !important;
-  font-size: 13.5px !important;
-  font-weight: 500 !important;
-  margin: 0 !important;
-}
-
-[data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) p {
-  color: var(--ink) !important;
-  font-weight: 700 !important;
 }
 
 /* Page Heading */
